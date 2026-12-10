@@ -393,7 +393,7 @@ export const FESTIVAL_SCHEDULE: ScheduleSession[] = [
     summary:
       'Honouring participating photographers and volunteers, followed by a celebratory closing musical set.',
     details:
-      'We close DAMOL 7.0 by thanking every exhibitor, student volunteer, and partner who brought the exhibition to life, culminating in a warm evening concert before the gallery doors close.',
+      'We close DAMOL by thanking every exhibitor, student volunteer, and partner who brought the exhibition to life, culminating in a warm evening concert before the gallery doors close.',
     highlights: [
       'Certificates of participation for exhibiting photographers',
       'Announcement of upcoming seasonal photo walks in Goalpara',

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Check, LogIn, Pencil, Send, Trash2, X } from 'lucide-react';
 import type { GallerySocialState, PhotoCommentRecord } from '../hooks/useGallerySocial';
+import AuthNoticeBanner from './AuthNoticeBanner';
 
 interface CommentSectionProps {
   photoId: string;
@@ -104,6 +105,7 @@ export default function CommentSection({
 
   return (
     <div className="flex flex-col gap-4">
+      <AuthNoticeBanner social={social} surface={surface} />
       {/* Comment Composer */}
       {social.user ? (
         <form onSubmit={handleSubmit} className="space-y-2.5">

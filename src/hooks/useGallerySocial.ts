@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   addDoc,
@@ -18,9 +18,12 @@ import {
   CURATOR_ADMIN_EMAIL,
   OperationType,
   auth,
+  consumeGoogleRedirectResult,
   db,
   handleFirestoreError,
   signInWithGoogle,
+  signInWithGoogleIdToken,
+  signInWithGoogleRedirect,
   signOutUser,
 } from '../firebase';
 
@@ -49,6 +52,37 @@ function timestampToMs(value: unknown): number {
   return Date.now();
 }
 
+function formatAuthErrorMessage(error: unknown): string {
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: string }).code)
+      : '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+      return 'The Google sign-in window closed before finishing. Try again, or use the alternative sign-in option below.';
+    case 'auth/cancelled-popup-request':
+      return 'A previous sign-in window was interrupted. Please click Sign in with Google once.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in popup. Allow popups for this site or use the alternative sign-in option below.';
+    case 'auth/unauthorized-domain':
+      return `Google sign-in is not yet authorized on "${host}". Open the app in a new tab or add this domain in Firebase Console.`;
+    case 'auth/operation-not-allowed':
+      return 'Google Sign-In is disabled in this Firebase project. Enable the Google provider in Firebase Authentication.';
+    case 'auth/network-request-failed':
+      return 'Network error while reaching Google sign-in. Check your connection and try again.';
+    case 'auth/web-storage-unsupported':
+    case 'auth/operation-not-supported-in-this-environment':
+    case 'auth/internal-error':
+      return 'Your browser restricted the popup inside this preview frame. Use the Google button below or open the app in a new tab.';
+    default: {
+      const detail = code ? ` (${code})` : '';
+      return `Could not complete Google sign-in${detail}. Try the alternative Google button below or open the app in a new tab.`;
+    }
+  }
+}
+
 export interface GallerySocialState {
   user: User | null;
   authReady: boolean;
@@ -62,6 +96,8 @@ export interface GallerySocialState {
   isCuratorAdmin: boolean;
   hasUserLiked: (photoId: string) => boolean;
   signIn: () => Promise<User | null>;
+  signInRedirect: () => Promise<void>;
+  signInWithCredentialToken: (idToken: string) => Promise<User | null>;
   signOut: () => Promise<void>;
   toggleLike: (photoId: string) => Promise<void>;
   addComment: (photoId: string, text: string) => Promise<boolean>;
@@ -74,6 +110,7 @@ export function useGallerySocial(): GallerySocialState {
   const [authReady, setAuthReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const signInInFlightRef = useRef(false);
 
   const [likes, setLikes] = useState<PhotoLikeRecord[]>([]);
   const [comments, setComments] = useState<PhotoCommentRecord[]>([]);
@@ -89,8 +126,24 @@ export function useGallerySocial(): GallerySocialState {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
+      if (nextUser) {
+        setAuthNotice(null);
+      }
       setAuthReady(true);
     });
+
+    void consumeGoogleRedirectResult()
+      .then((redirectUser) => {
+        if (redirectUser) {
+          setUser(redirectUser);
+          setAuthNotice(null);
+        }
+      })
+      .catch((error) => {
+        console.error('Google redirect sign-in error:', error);
+        setAuthNotice(formatAuthErrorMessage(error));
+      });
+
     return () => unsubscribe();
   }, []);
 
@@ -115,7 +168,9 @@ export function useGallerySocial(): GallerySocialState {
         try {
           handleFirestoreError(error, OperationType.LIST, 'photoLikes');
         } catch (wrappedError) {
-          setFatalError(wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError)));
+          setFatalError(
+            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+          );
         }
       }
     );
@@ -134,7 +189,8 @@ export function useGallerySocial(): GallerySocialState {
             id: docSnap.id,
             photoId: typeof data.photoId === 'string' ? data.photoId : '',
             userId: typeof data.userId === 'string' ? data.userId : '',
-            authorName: typeof data.authorName === 'string' ? data.authorName : 'Gallery Visitor',
+            authorName:
+              typeof data.authorName === 'string' ? data.authorName : 'Gallery Visitor',
             authorPhotoUrl:
               typeof data.authorPhotoUrl === 'string' && data.authorPhotoUrl.startsWith('https://')
                 ? data.authorPhotoUrl
@@ -151,7 +207,9 @@ export function useGallerySocial(): GallerySocialState {
         try {
           handleFirestoreError(error, OperationType.LIST, 'photoComments');
         } catch (wrappedError) {
-          setFatalError(wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError)));
+          setFatalError(
+            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+          );
         }
       }
     );
@@ -197,23 +255,49 @@ export function useGallerySocial(): GallerySocialState {
   );
 
   const signIn = useCallback(async (): Promise<User | null> => {
+    if (signInInFlightRef.current) return null;
+    signInInFlightRef.current = true;
     setAuthBusy(true);
     setAuthNotice(null);
     try {
       const signedInUser = await signInWithGoogle();
+      setUser(signedInUser);
       return signedInUser;
     } catch (error) {
-      const code =
-        error && typeof error === 'object' && 'code' in error
-          ? String((error as { code?: string }).code)
-          : '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        setAuthNotice('Sign-in was cancelled. Sign in with Google whenever you want to like or comment.');
-      } else if (code === 'auth/popup-blocked') {
-        setAuthNotice('Your browser blocked the sign-in window. Allow popups for this page and try again.');
-      } else {
-        setAuthNotice('Could not complete Google sign-in right now. Please try again.');
-      }
+      console.error('Google popup sign-in error:', error);
+      setAuthNotice(formatAuthErrorMessage(error));
+      return null;
+    } finally {
+      signInInFlightRef.current = false;
+      setAuthBusy(false);
+    }
+  }, []);
+
+  const signInRedirect = useCallback(async (): Promise<void> => {
+    if (signInInFlightRef.current) return;
+    signInInFlightRef.current = true;
+    setAuthBusy(true);
+    setAuthNotice(null);
+    try {
+      await signInWithGoogleRedirect();
+    } catch (error) {
+      console.error('Google redirect start error:', error);
+      setAuthNotice(formatAuthErrorMessage(error));
+      signInInFlightRef.current = false;
+      setAuthBusy(false);
+    }
+  }, []);
+
+  const signInWithCredentialToken = useCallback(async (idToken: string): Promise<User | null> => {
+    setAuthBusy(true);
+    setAuthNotice(null);
+    try {
+      const signedInUser = await signInWithGoogleIdToken(idToken);
+      setUser(signedInUser);
+      return signedInUser;
+    } catch (error) {
+      console.error('Google credential sign-in error:', error);
+      setAuthNotice(formatAuthErrorMessage(error));
       return null;
     } finally {
       setAuthBusy(false);
@@ -225,7 +309,8 @@ export function useGallerySocial(): GallerySocialState {
     setAuthNotice(null);
     try {
       await signOutUser();
-    } catch {
+    } catch (error) {
+      console.error('Sign-out error:', error);
       setAuthNotice('Could not sign out right now. Please try again.');
     } finally {
       setAuthBusy(false);
@@ -234,7 +319,7 @@ export function useGallerySocial(): GallerySocialState {
 
   const toggleLike = useCallback(
     async (photoId: string): Promise<void> => {
-      let activeUser = user;
+      let activeUser = user || auth.currentUser;
       if (!activeUser) {
         activeUser = await signIn();
         if (!activeUser) return;
@@ -270,7 +355,9 @@ export function useGallerySocial(): GallerySocialState {
             `photoLikes/${likeId}`
           );
         } catch (wrappedError) {
-          setFatalError(wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError)));
+          setFatalError(
+            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+          );
         }
       } finally {
         setPendingLikePhotoIds((prev) => ({ ...prev, [photoId]: false }));
@@ -284,7 +371,7 @@ export function useGallerySocial(): GallerySocialState {
       const text = rawText.trim();
       if (!text || text.length > 500) return false;
 
-      let activeUser = user;
+      let activeUser = user || auth.currentUser;
       if (!activeUser) {
         activeUser = await signIn();
         if (!activeUser) return false;
@@ -326,7 +413,9 @@ export function useGallerySocial(): GallerySocialState {
         try {
           handleFirestoreError(error, OperationType.CREATE, 'photoComments');
         } catch (wrappedError) {
-          setFatalError(wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError)));
+          setFatalError(
+            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+          );
         }
         return false;
       }
@@ -337,7 +426,7 @@ export function useGallerySocial(): GallerySocialState {
   const editComment = useCallback(
     async (commentId: string, rawText: string): Promise<boolean> => {
       const text = rawText.trim();
-      if (!text || text.length > 500 || !user) return false;
+      if (!text || text.length > 500 || !(user || auth.currentUser)) return false;
 
       try {
         await updateDoc(doc(db, 'photoComments', commentId), {
@@ -349,7 +438,9 @@ export function useGallerySocial(): GallerySocialState {
         try {
           handleFirestoreError(error, OperationType.UPDATE, `photoComments/${commentId}`);
         } catch (wrappedError) {
-          setFatalError(wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError)));
+          setFatalError(
+            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+          );
         }
         return false;
       }
@@ -359,14 +450,16 @@ export function useGallerySocial(): GallerySocialState {
 
   const deleteComment = useCallback(
     async (commentId: string): Promise<void> => {
-      if (!user) return;
+      if (!(user || auth.currentUser)) return;
       try {
         await deleteDoc(doc(db, 'photoComments', commentId));
       } catch (error) {
         try {
           handleFirestoreError(error, OperationType.DELETE, `photoComments/${commentId}`);
         } catch (wrappedError) {
-          setFatalError(wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError)));
+          setFatalError(
+            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+          );
         }
       }
     },
@@ -388,6 +481,8 @@ export function useGallerySocial(): GallerySocialState {
     isCuratorAdmin,
     hasUserLiked,
     signIn,
+    signInRedirect,
+    signInWithCredentialToken,
     signOut,
     toggleLike,
     addComment,

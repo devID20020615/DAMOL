@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from 'lucide-react';
 import type { ExhibitionPlate } from '../data/exhibitionData';
 import type { GallerySocialState } from '../hooks/useGallerySocial';
+import AuthNoticeBanner from './AuthNoticeBanner';
 import CommentSection from './CommentSection';
 
 type LightboxTab = 'details' | 'comments';
@@ -264,6 +265,10 @@ export default function PhotoLightbox({
                     <span className="font-mono tabular-nums">{commentCount}</span>
                   </button>
                 </div>
+
+                {activeTab === 'details' && (
+                  <AuthNoticeBanner social={social} surface="darkroom" />
+                )}
 
                 {/* Panel Mode Tabs */}
                 <div className="flex items-center gap-6 border-b border-white/12">

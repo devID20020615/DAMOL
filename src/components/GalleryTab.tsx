@@ -7,8 +7,8 @@ import {
   LogOut,
   Maximize2,
   MessageCircle,
-  X,
 } from 'lucide-react';
+import AuthNoticeBanner from './AuthNoticeBanner';
 import {
   EXHIBITION_PLATES,
   type ExhibitionPlate,
@@ -140,27 +140,12 @@ export default function GalleryTab({
           </div>
         </div>
 
-        {/* Dismissible Auth Notice */}
-        <AnimatePresence>
-          {social.authNotice && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="mt-5 rounded-md border border-[var(--accent)]/40 bg-[var(--surface)] px-4 py-3 flex items-center justify-between gap-4"
-            >
-              <p className="text-xs sm:text-sm text-[var(--fg)]">{social.authNotice}</p>
-              <button
-                type="button"
-                onClick={social.clearAuthNotice}
-                className="p-1 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer shrink-0"
-                aria-label="Dismiss notice"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Auth Notice & Recovery Options (always visible regardless of scroll position) */}
+        <AuthNoticeBanner
+          social={social}
+          surface="card"
+          className="fixed bottom-4 inset-x-4 sm:left-auto sm:right-6 sm:w-[420px] z-40 shadow-2xl shadow-black/40 !bg-[var(--bg)]"
+        />
 
         {/* Gallery Editorial Header */}
         <div className="pt-7 sm:pt-10 pb-7 sm:pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">

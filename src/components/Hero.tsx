@@ -72,14 +72,14 @@ export default function Hero({ onInspectHeroPlate, startReveal = true }: HeroPro
     offset: ['start start', 'end start'],
   });
 
-  // Strong multi-plane scroll parallax velocities
-  const skyPhotoY = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const sunScrollY = useTransform(scrollYProgress, [0, 1], [0, -240]);
-  const farHillY = useTransform(scrollYProgress, [0, 1], [0, -165]);
-  const midHillY = useTransform(scrollYProgress, [0, 1], [0, -95]);
-  const elephantScrollY = useTransform(scrollYProgress, [0, 1], [0, -54]);
-  const reedsScrollY = useTransform(scrollYProgress, [0, 1], [0, 86]);
-  const textScrollY = useTransform(scrollYProgress, [0, 1], [0, -56]);
+  // Strong multi-plane scroll parallax velocities (bounded cleanly within layer skirts)
+  const skyPhotoY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const sunScrollY = useTransform(scrollYProgress, [0, 1], [0, -210]);
+  const farHillY = useTransform(scrollYProgress, [0, 1], [0, -130]);
+  const midHillY = useTransform(scrollYProgress, [0, 1], [0, -78]);
+  const elephantScrollY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  const reedsScrollY = useTransform(scrollYProgress, [0, 1], [0, 52]);
+  const textScrollY = useTransform(scrollYProgress, [0, 1], [0, -52]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.14]);
 
   // Desktop mouse-only depth parallax: sun shifts opposite to elephant & reeds
@@ -159,7 +159,7 @@ export default function Hero({ onInspectHeroPlate, startReveal = true }: HeroPro
           animate={{ opacity: 1, scale: 1.04 }}
           transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1] }}
           style={{ y: skyPhotoY }}
-          className="pointer-events-none absolute inset-0 mix-blend-soft-light will-change-transform"
+          className="pointer-events-none absolute -inset-y-24 inset-x-0 mix-blend-soft-light will-change-transform"
         >
           <img
             src={HERO_IMAGE}
@@ -316,22 +316,23 @@ export default function Hero({ onInspectHeroPlate, startReveal = true }: HeroPro
         </motion.div>
       </motion.div>
 
-      {/* Plane 3: Far Foothill Ridge Silhouette */}
-      <motion.svg
+      {/* Plane 3: Far Foothill Ridge Silhouette (with deep bottom skirt so scroll parallax never detaches) */}
+      <motion.div
         aria-hidden="true"
         initial={{ y: 72, opacity: 0 }}
         animate={startReveal ? { y: 0, opacity: 1 } : { y: 72, opacity: 0 }}
         transition={{ duration: 1.25, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         style={{ y: farHillY }}
-        viewBox="0 0 1440 400"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-[36%] sm:h-[42%] lg:h-[46%] will-change-transform"
+        className="pointer-events-none absolute inset-x-0 bottom-[-200px] h-[calc(36%+200px)] sm:h-[calc(42%+200px)] lg:h-[calc(46%+200px)] flex flex-col will-change-transform"
       >
-        <path
-          fill="var(--hill-far)"
-          d="M0 230Q180 110 360 200T720 165T1080 190T1440 140V400H0Z"
-        />
-      </motion.svg>
+        <svg viewBox="0 0 1440 400" preserveAspectRatio="none" className="w-full flex-1 block">
+          <path
+            fill="var(--hill-far)"
+            d="M0 230Q180 110 360 200T720 165T1080 190T1440 140V400H0Z"
+          />
+        </svg>
+        <div className="w-full h-[200px] -mt-[1px] bg-[var(--hill-far)] shrink-0" />
+      </motion.div>
 
       {/* Plane 3b: Drifting Golden Horizon Mist */}
       <div
@@ -344,22 +345,23 @@ export default function Hero({ onInspectHeroPlate, startReveal = true }: HeroPro
         }}
       />
 
-      {/* Plane 4: Mid Wetland Ridge Silhouette */}
-      <motion.svg
+      {/* Plane 4: Mid Wetland Ridge Silhouette (with deep bottom skirt so scroll parallax never detaches) */}
+      <motion.div
         aria-hidden="true"
         initial={{ y: 84, opacity: 0 }}
         animate={startReveal ? { y: 0, opacity: 1 } : { y: 84, opacity: 0 }}
         transition={{ duration: 1.25, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
         style={{ y: midHillY }}
-        viewBox="0 0 1440 400"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-[34%] sm:h-[40%] lg:h-[44%] will-change-transform"
+        className="pointer-events-none absolute inset-x-0 bottom-[-200px] h-[calc(34%+200px)] sm:h-[calc(40%+200px)] lg:h-[calc(44%+200px)] flex flex-col will-change-transform"
       >
-        <path
-          fill="var(--hill-mid)"
-          d="M0 285Q220 190 440 262T880 240T1440 225V400H0Z"
-        />
-      </motion.svg>
+        <svg viewBox="0 0 1440 400" preserveAspectRatio="none" className="w-full flex-1 block">
+          <path
+            fill="var(--hill-mid)"
+            d="M0 285Q220 190 440 262T880 240T1440 225V400H0Z"
+          />
+        </svg>
+        <div className="w-full h-[200px] -mt-[1px] bg-[var(--hill-mid)] shrink-0" />
+      </motion.div>
 
       {/* Plane 4b: Floating Golden Dawn Light Motes */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
@@ -384,7 +386,7 @@ export default function Hero({ onInspectHeroPlate, startReveal = true }: HeroPro
         aria-hidden="true"
         viewBox="0 0 1440 400"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-[32%] sm:h-[38%] lg:h-[42%]"
+        className="pointer-events-none absolute inset-x-0 bottom-[-2px] w-full h-[32%] sm:h-[38%] lg:h-[42%]"
       >
         <path fill="var(--bg)" d="M0 335Q300 275 620 325T1440 300V400H0Z" />
       </svg>

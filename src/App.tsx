@@ -24,11 +24,11 @@ function readInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'dark';
   try {
     const saved = localStorage.getItem('damol-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === 'light') return 'light';
   } catch {
     // Ignore storage read errors in restricted iframe environments
   }
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  return 'dark';
 }
 
 function readSavedSessions(): string[] {

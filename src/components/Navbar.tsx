@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Images, Menu, Moon, Sun, X } from 'lucide-react';
 
 export type AppView = 'home' | 'gallery';
 
@@ -83,7 +83,7 @@ export default function Navbar({
           <span>DAMOL</span>
         </a>
 
-        {/* Zone 2: Navigation Links */}
+        {/* Zone 2: Desktop Navigation Links */}
         <nav aria-label="Primary" className="hidden md:flex items-center md:gap-5 lg:gap-8">
           {NAV_LINKS.map((item) => {
             const isActiveTab = item.view === 'gallery' && activeView === 'gallery';
@@ -105,27 +105,42 @@ export default function Navbar({
           })}
         </nav>
 
-        {/* Zone 3: Theme Action */}
+        {/* Zone 3: Desktop Theme Toggle + Mobile Gallery Button & Hamburger */}
         <div className="flex items-center gap-2 shrink-0">
+          {/* Mobile Quick Gallery Button (exact height match with hamburger button) */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onNavigate('gallery');
+            }}
+            aria-current={activeView === 'gallery' ? 'page' : undefined}
+            className={`md:hidden inline-flex items-center justify-center gap-2 h-10 px-3.5 text-xs font-semibold leading-none rounded-lg border whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
+              activeView === 'gallery'
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                : 'border-[var(--border-strong)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+            }`}
+          >
+            <Images className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Gallery</span>
+          </button>
+
+          {/* Desktop Theme Toggle */}
           <button
             type="button"
             onClick={onToggleTheme}
-            className="inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 min-h-[40px] sm:min-h-[38px] text-xs font-semibold rounded-md border border-[var(--border-strong)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
+            className="hidden md:inline-flex items-center justify-center gap-2 h-10 px-3.5 text-xs font-semibold leading-none rounded-lg border border-[var(--border-strong)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Light<span className="hidden sm:inline"> mode</span>
-                </span>
+                <Sun className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Light mode</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Dark<span className="hidden sm:inline"> mode</span>
-                </span>
+                <Moon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Dark mode</span>
               </>
             )}
           </button>
@@ -133,7 +148,7 @@ export default function Navbar({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-[var(--border-strong)] text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer transition-colors duration-150"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[var(--border-strong)] text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer transition-colors duration-150 shrink-0"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -175,6 +190,29 @@ export default function Navbar({
                   </a>
                 );
               })}
+
+              {/* Mobile Theme Switcher inside Hamburger Menu */}
+              <div className="pt-3 pb-1.5 flex items-center justify-between gap-4">
+                <span className="text-sm font-medium text-[var(--muted)]">Appearance</span>
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  className="inline-flex items-center justify-center gap-2 px-3.5 min-h-[40px] text-xs font-semibold rounded-md border border-[var(--border-strong)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
+                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {theme === 'dark' ? (
+                    <>
+                      <Sun className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Switch to light mode</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Switch to dark mode</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </motion.nav>
         )}

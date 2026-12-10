@@ -26,12 +26,7 @@
       (function () {
         try {
           var saved = localStorage.getItem('damol-theme');
-          var theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
+          var theme = saved === 'light' ? 'light' : 'dark';
           if (theme === 'dark') {
             document.documentElement.classList.add('dark');
           } else {

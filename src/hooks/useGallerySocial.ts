@@ -21,8 +21,8 @@ import {
   consumeGoogleRedirectResult,
   db,
   handleFirestoreError,
+  isEmbeddedFrame,
   signInWithGoogle,
-  signInWithGoogleIdToken,
   signInWithGoogleRedirect,
   signOutUser,
 } from '../firebase';
@@ -52,22 +52,31 @@ function timestampToMs(value: unknown): number {
   return Date.now();
 }
 
+function getAuthErrorCode(error: unknown): string {
+  if (error && typeof error === 'object' && 'code' in error) {
+    return String((error as { code?: string }).code);
+  }
+  return '';
+}
+
 function formatAuthErrorMessage(error: unknown): string {
-  const code =
-    error && typeof error === 'object' && 'code' in error
-      ? String((error as { code?: string }).code)
-      : '';
+  const code = getAuthErrorCode(error);
   const host = typeof window !== 'undefined' ? window.location.hostname : '';
+  const embedded = isEmbeddedFrame();
 
   switch (code) {
     case 'auth/popup-closed-by-user':
-      return 'The Google sign-in window closed before finishing. Try again, or use the alternative sign-in option below.';
+      return embedded
+        ? 'Google sign-in could not finish inside this preview frame. Tap "Open in new tab" below to sign in directly in your browser.'
+        : 'The Google sign-in window closed before finishing. Try again or use redirect sign-in below.';
     case 'auth/cancelled-popup-request':
-      return 'A previous sign-in window was interrupted. Please click Sign in with Google once.';
+      return 'A previous sign-in window was interrupted. Tap Sign in with Google once more.';
     case 'auth/popup-blocked':
-      return 'Your browser blocked the Google sign-in popup. Allow popups for this site or use the alternative sign-in option below.';
+      return embedded
+        ? 'Your browser blocked the sign-in popup inside this preview frame. Tap "Open in new tab" below to sign in.'
+        : 'Your browser blocked the Google sign-in popup. Allow popups for this site or tap "Use redirect sign-in" below.';
     case 'auth/unauthorized-domain':
-      return `Google sign-in is not yet authorized on "${host}". Open the app in a new tab or add this domain in Firebase Console.`;
+      return `Google sign-in is not authorized on "${host}". Open the app on an authorized domain or add it in Firebase Authentication.`;
     case 'auth/operation-not-allowed':
       return 'Google Sign-In is disabled in this Firebase project. Enable the Google provider in Firebase Authentication.';
     case 'auth/network-request-failed':
@@ -75,10 +84,14 @@ function formatAuthErrorMessage(error: unknown): string {
     case 'auth/web-storage-unsupported':
     case 'auth/operation-not-supported-in-this-environment':
     case 'auth/internal-error':
-      return 'Your browser restricted the popup inside this preview frame. Use the Google button below or open the app in a new tab.';
+      return embedded
+        ? 'This browser restricted embedded sign-in storage inside the preview frame. Tap "Open in new tab" below to sign in.'
+        : 'Your browser restricted popup storage. Tap "Use redirect sign-in" below or allow third-party cookies for Firebase Auth.';
     default: {
       const detail = code ? ` (${code})` : '';
-      return `Could not complete Google sign-in${detail}. Try the alternative Google button below or open the app in a new tab.`;
+      return embedded
+        ? `Could not complete Google sign-in inside the preview frame${detail}. Tap "Open in new tab" below to sign in.`
+        : `Could not complete Google sign-in${detail}. Try "Use redirect sign-in" below or retry the popup.`;
     }
   }
 }
@@ -97,7 +110,6 @@ export interface GallerySocialState {
   hasUserLiked: (photoId: string) => boolean;
   signIn: () => Promise<User | null>;
   signInRedirect: () => Promise<void>;
-  signInWithCredentialToken: (idToken: string) => Promise<User | null>;
   signOut: () => Promise<void>;
   toggleLike: (photoId: string) => Promise<void>;
   addComment: (photoId: string, text: string) => Promise<boolean>;
@@ -264,6 +276,21 @@ export function useGallerySocial(): GallerySocialState {
       setUser(signedInUser);
       return signedInUser;
     } catch (error) {
+      const code = getAuthErrorCode(error);
+      if (
+        !isEmbeddedFrame() &&
+        (code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        try {
+          await signInWithGoogleRedirect();
+          return null;
+        } catch (redirectError) {
+          console.error('Google redirect fallback error:', redirectError);
+          setAuthNotice(formatAuthErrorMessage(redirectError));
+          return null;
+        }
+      }
       console.error('Google popup sign-in error:', error);
       setAuthNotice(formatAuthErrorMessage(error));
       return null;
@@ -284,22 +311,6 @@ export function useGallerySocial(): GallerySocialState {
       console.error('Google redirect start error:', error);
       setAuthNotice(formatAuthErrorMessage(error));
       signInInFlightRef.current = false;
-      setAuthBusy(false);
-    }
-  }, []);
-
-  const signInWithCredentialToken = useCallback(async (idToken: string): Promise<User | null> => {
-    setAuthBusy(true);
-    setAuthNotice(null);
-    try {
-      const signedInUser = await signInWithGoogleIdToken(idToken);
-      setUser(signedInUser);
-      return signedInUser;
-    } catch (error) {
-      console.error('Google credential sign-in error:', error);
-      setAuthNotice(formatAuthErrorMessage(error));
-      return null;
-    } finally {
       setAuthBusy(false);
     }
   }, []);
@@ -482,7 +493,6 @@ export function useGallerySocial(): GallerySocialState {
     hasUserLiked,
     signIn,
     signInRedirect,
-    signInWithCredentialToken,
     signOut,
     toggleLike,
     addComment,

@@ -45,8 +45,18 @@ function readSavedSessions(): string[] {
   }
 }
 
+function readInitialView(): AppView {
+  if (typeof window === 'undefined') return 'home';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('view') === 'gallery' || window.location.hash === '#gallery') {
+    return 'gallery';
+  }
+  return 'home';
+}
+
 function readInitialIntroDone(): boolean {
   if (typeof window === 'undefined') return true;
+  if (readInitialView() === 'gallery') return true;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
@@ -54,7 +64,7 @@ function DamolAppContent() {
   const [theme, setTheme] = useState<Theme>(readInitialTheme);
   const [introDone, setIntroDone] = useState<boolean>(readInitialIntroDone);
   const [heroRevealReady, setHeroRevealReady] = useState<boolean>(readInitialIntroDone);
-  const [activeView, setActiveView] = useState<AppView>('home');
+  const [activeView, setActiveView] = useState<AppView>(readInitialView);
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
   const [lightboxPlateId, setLightboxPlateId] = useState<string | null>(null);
   const [lightboxInitialTab, setLightboxInitialTab] = useState<'details' | 'comments'>('details');
@@ -92,6 +102,18 @@ function DamolAppContent() {
 
   const handleNavigate = (view: AppView, sectionHash?: string) => {
     setActiveView(view);
+    if (typeof window !== 'undefined') {
+      const nextUrl = new URL(window.location.href);
+      if (view === 'gallery') {
+        nextUrl.searchParams.set('view', 'gallery');
+        nextUrl.hash = '';
+      } else {
+        nextUrl.searchParams.delete('view');
+        nextUrl.hash = sectionHash && sectionHash !== '#top' ? sectionHash : '';
+      }
+      window.history.replaceState(null, '', nextUrl.toString());
+    }
+
     if (view === 'gallery') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;

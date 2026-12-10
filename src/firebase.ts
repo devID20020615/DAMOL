@@ -1,50 +1,33 @@
-import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
-  browserLocalPersistence,
-  browserPopupRedirectResolver,
-  browserSessionPersistence,
   getAuth,
   getRedirectResult,
-  inMemoryPersistence,
-  indexedDBLocalPersistence,
-  initializeAuth,
-  signInWithCredential,
   signInWithPopup,
   signInWithRedirect,
   signOut,
-  type Auth,
   type User,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 export const CURATOR_ADMIN_EMAIL = 'nickdevdsx@gmail.com';
-export const GOOGLE_OAUTH_CLIENT_ID = firebaseConfig.oAuthClientId || '';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-
-function initFirebaseAuth(firebaseApp: FirebaseApp): Auth {
-  try {
-    return initializeAuth(firebaseApp, {
-      popupRedirectResolver: browserPopupRedirectResolver,
-      persistence: [
-        indexedDBLocalPersistence,
-        browserLocalPersistence,
-        browserSessionPersistence,
-        inMemoryPersistence,
-      ],
-    });
-  } catch {
-    return getAuth(firebaseApp);
-  }
-}
-
-export const auth = initFirebaseAuth(app);
+export const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export function isEmbeddedFrame(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -103,23 +86,17 @@ export function handleFirestoreError(
 }
 
 export async function signInWithGoogle(): Promise<User> {
-  const result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+  const result = await signInWithPopup(auth, googleProvider);
   return result.user;
 }
 
 export async function signInWithGoogleRedirect(): Promise<void> {
-  await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+  await signInWithRedirect(auth, googleProvider);
 }
 
 export async function consumeGoogleRedirectResult(): Promise<User | null> {
-  const result = await getRedirectResult(auth, browserPopupRedirectResolver);
+  const result = await getRedirectResult(auth);
   return result?.user ?? null;
-}
-
-export async function signInWithGoogleIdToken(idToken: string): Promise<User> {
-  const credential = GoogleAuthProvider.credential(idToken);
-  const result = await signInWithCredential(auth, credential);
-  return result.user;
 }
 
 export async function signOutUser(): Promise<void> {

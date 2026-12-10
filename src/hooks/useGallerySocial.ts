@@ -78,7 +78,8 @@ function formatAuthErrorMessage(error: unknown): string {
     case 'auth/unauthorized-domain':
       return `Google sign-in is not authorized on "${host}". Open the app on an authorized domain or add it in Firebase Authentication.`;
     case 'auth/operation-not-allowed':
-      return 'Google Sign-In is disabled in this Firebase project. Enable the Google provider in Firebase Authentication.';
+    case 'auth/configuration-not-found':
+      return 'Google Sign-In is not enabled yet in Firebase project "damol-96615". Enable Authentication → Sign-in method → Google in Firebase Console.';
     case 'auth/network-request-failed':
       return 'Network error while reaching Google sign-in. Check your connection and try again.';
     case 'auth/web-storage-unsupported':
@@ -179,9 +180,11 @@ export function useGallerySocial(): GallerySocialState {
       (error) => {
         try {
           handleFirestoreError(error, OperationType.LIST, 'photoLikes');
-        } catch (wrappedError) {
-          setFatalError(
-            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+        } catch {
+          setLikesLoaded(true);
+          setAuthNotice((prev) =>
+            prev ||
+            'Cloud Firestore is not ready on "damol-96615" yet. Create the Firestore database and publish your security rules in Firebase Console.'
           );
         }
       }
@@ -218,9 +221,11 @@ export function useGallerySocial(): GallerySocialState {
       (error) => {
         try {
           handleFirestoreError(error, OperationType.LIST, 'photoComments');
-        } catch (wrappedError) {
-          setFatalError(
-            wrappedError instanceof Error ? wrappedError : new Error(String(wrappedError))
+        } catch {
+          setCommentsLoaded(true);
+          setAuthNotice((prev) =>
+            prev ||
+            'Cloud Firestore is not ready on "damol-96615" yet. Create the Firestore database and publish your security rules in Firebase Console.'
           );
         }
       }

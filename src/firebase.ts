@@ -9,12 +9,21 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
 
 export const CURATOR_ADMIN_EMAIL = 'nickdevdsx@gmail.com';
 
+const firebaseConfig = {
+  apiKey: 'AIzaSyCfVp01fTuZeUYqJ6WMJ0YA9tTiRMBSImQ',
+  authDomain: 'damol-96615.firebaseapp.com',
+  projectId: 'damol-96615',
+  storageBucket: 'damol-96615.firebasestorage.app',
+  messagingSenderId: '14733651055',
+  appId: '1:14733651055:web:9b84df26f34cce8a40f19a',
+  measurementId: 'G-6CGHPL2HEH',
+};
+
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();

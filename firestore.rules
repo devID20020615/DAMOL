@@ -1,0 +1,147 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Default-Deny Catch-All
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Global Helper Functions
+    // ===============================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'nickdevdsx@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 160
+        && !id.matches('.*(/|\\.\\.).*');
+    }
+
+    function isValidPhotoId(photoId) {
+      return photoId is string
+        && photoId in [
+          'wetland-dawn',
+          'morning-ferry',
+          'market-hands',
+          'elephant-crossing',
+          'paddy-mist',
+          'hornbill-flight'
+        ];
+    }
+
+    function isBoundedListQuery() {
+      return request.query.limit != null && request.query.limit <= 200;
+    }
+
+    function isValidPhotoLike(data, likeId) {
+      return data.keys().hasAll(['photoId', 'userId', 'createdAt'])
+        && data.keys().hasOnly(['photoId', 'userId', 'createdAt'])
+        && isValidPhotoId(data.photoId)
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && likeId == data.photoId + '_' + data.userId
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidOptionalPhotoUrl(data) {
+      return !('authorPhotoUrl' in data)
+        || (data.authorPhotoUrl is string
+          && data.authorPhotoUrl.size() <= 500
+          && (data.authorPhotoUrl == '' || data.authorPhotoUrl.matches('^https://.*')));
+    }
+
+    function isValidPhotoCommentCreate(data) {
+      return data.keys().hasAll(['photoId', 'userId', 'authorName', 'text', 'createdAt'])
+        && data.keys().hasOnly(['photoId', 'userId', 'authorName', 'authorPhotoUrl', 'text', 'createdAt'])
+        && isValidPhotoId(data.photoId)
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 80
+        && isValidOptionalPhotoUrl(data)
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 500
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidPhotoCommentUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly(['text', 'updatedAt'])
+        && newData.diff(oldData).affectedKeys().hasAll(['text', 'updatedAt'])
+        && newData.keys().hasOnly(['photoId', 'userId', 'authorName', 'authorPhotoUrl', 'text', 'createdAt', 'updatedAt'])
+        && newData.text is string
+        && newData.text.size() >= 1
+        && newData.text.size() <= 500
+        && newData.updatedAt is timestamp
+        && newData.updatedAt == request.time
+        && newData.photoId == oldData.photoId
+        && newData.userId == oldData.userId
+        && newData.authorName == oldData.authorName
+        && newData.createdAt == oldData.createdAt
+        && isValidOptionalPhotoUrl(newData);
+    }
+
+    // ===============================================================
+    // Public Exhibition Photo Likes (Zero PII)
+    // ===============================================================
+    match /photoLikes/{likeId} {
+      allow get: if isValidId(likeId);
+      allow list: if isBoundedListQuery();
+      allow create: if isVerifiedUser()
+        && isValidId(likeId)
+        && isValidPhotoLike(incoming(), likeId)
+        && incoming().userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(likeId)
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // ===============================================================
+    // Public Exhibition Photo Comments (Zero PII)
+    // ===============================================================
+    match /photoComments/{commentId} {
+      allow get: if isValidId(commentId);
+      allow list: if isBoundedListQuery();
+      allow create: if isVerifiedUser()
+        && isValidId(commentId)
+        && isValidPhotoCommentCreate(incoming())
+        && incoming().userId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(commentId)
+        && existing().userId == request.auth.uid
+        && isValidPhotoCommentUpdate(incoming(), existing());
+      allow delete: if isVerifiedUser()
+        && isValidId(commentId)
+        && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}

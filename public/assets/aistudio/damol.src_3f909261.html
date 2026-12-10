@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DAMOL 7.0 – Photography exhibition by Goalpara Photographic Society</title>
+<meta name="claude:search" content="Website for DAMOL 7.0, a photography exhibition and festival run by the Goalpara Photographic Society in Assam. Scroll through a parallax wetland sunrise, the motto Observe, Conserve, Promote, a three-category photo gallery and the festival programme. Amber and navy, with light and dark modes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--logo:url(__LOGO__);--bg:#0F172A;--sf:#1E293B;--dp:#090D16;--tx:#F8FAFC;--mu:#94A3B8;--am:#FFB82B;--btn:#FFB82B;--ln:#ffffff26;--ink:#090D16;--sun:#FFB82B;--pat:#B45309;--sk1:#090D16;--sk2:#1E293B;--sk3:#8a4a10;--h1:#1d2a44;--h2:#162239;--h3:#090D16;--mat:#F8FAFC;
+--fd:"Bagel Fat One","Arial Rounded MT Bold",Impact,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#FAFAFA;--sf:#F1F5F9;--dp:#FEF3C7;--tx:#111827;--mu:#64748B;--am:#D97706;--btn:#FFB020;--ln:#11182726;--ink:#111827;--sun:#FFB020;--pat:#D97706;--sk1:#FEF3C7;--sk2:#FFDC8A;--sk3:#FFB020;--h1:#EDB872;--h2:#DD9A48;--h3:#8a4b0f;--mat:#fff;color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 1.0625rem/1.65 var(--fb);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--am);outline-offset:3px}
+.wrap{max-width:1180px;margin:auto;padding:0 clamp(20px,5vw,48px)}
+.mark{display:inline-block;background:currentColor;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+#pg{position:fixed;top:0;left:0;right:0;height:3px;background:var(--am);transform:scaleX(0);transform-origin:0 0;z-index:60}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:22px;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) 10px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav .brand{display:flex;align-items:center;gap:10px;font:1.35rem var(--fd);color:var(--am);text-decoration:none;margin-right:auto}
+nav .brand .mark{width:26px;height:32px}
+nav a.l{text-decoration:none;font-weight:600;font-size:.95rem;color:var(--mu)}
+nav a.l:hover{color:var(--tx)}
+#tg{font:600 .85rem var(--fb);color:var(--tx);background:none;border:2px solid var(--ln);border-radius:999px;padding:6px 14px;cursor:pointer}
+#tg:hover{border-color:var(--am)}
+@media(max-width:700px){nav a.l{display:none}}
+.btn{display:inline-block;padding:.85em 1.6em;border-radius:999px;background:var(--btn);color:#111827;font-weight:700;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-3px)}
+.btn.alt{background:none;color:var(--tx);box-shadow:inset 0 0 0 2px var(--ln)}
+.btn.alt:hover{box-shadow:inset 0 0 0 2px var(--am)}
+/* hero */
+.hero{position:relative;min-height:max(100svh,660px);overflow:hidden;--W:min(74vw,400px);--R:calc(50% - var(--W)/2);--B:9vh}
+@media(min-width:900px){.hero{--W:min(36vw,440px);--R:8vw}}
+.sky{position:absolute;inset:0;background:linear-gradient(var(--sk1),var(--sk2) 58%,var(--sk3))}
+.layer{position:absolute;will-change:translate}
+.sun{width:calc(var(--W)*1.35);aspect-ratio:1;right:calc(var(--R) - var(--W)*.175);bottom:calc(var(--B) + var(--W)*.62 - var(--W)*.675);color:var(--sun)}
+.sun svg{width:100%;height:100%;overflow:visible;animation:rise 2.4s cubic-bezier(.2,.7,.2,1) both;filter:drop-shadow(0 0 60px color-mix(in srgb,var(--sun) 55%,transparent))}
+.spin{animation:sp 140s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes rise{from{transform:translateY(38%);opacity:0}}
+.hill{left:0;right:0;bottom:0;width:100%;height:46%}
+.eleph{width:var(--W);aspect-ratio:__AR__;right:var(--R);bottom:var(--B);background:var(--ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;animation:in 1.4s .5s both}
+.reeds{left:0;right:0;bottom:0;width:100%;height:30%;overflow:visible}
+.reeds path{fill:none;stroke:var(--h3);stroke-width:3.5;stroke-linecap:round}
+.hero-in{position:relative;z-index:5;padding-top:clamp(110px,20vh,190px)}
+.hl{max-width:560px}
+.hl>*{animation:in .9s both}
+.hl h1{font:clamp(4.2rem,15vw,9.5rem)/.9 var(--fd);color:var(--am);margin:0 0 20px;animation-delay:.2s}
+.hl p{margin:0 0 28px;font-size:1.15rem;max-width:44ch;animation-delay:.4s}
+.hl .cta{display:flex;gap:12px;flex-wrap:wrap;animation-delay:.6s}
+@keyframes in{from{opacity:0;transform:translateY(24px)}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,var(--bg));z-index:4}
+.hl .sub{font-weight:700;font-size:1.05rem;margin-bottom:10px;animation-delay:.1s}
+/* sections */
+.sec{padding:clamp(80px,13vw,150px) 0}
+h2{font:clamp(2.3rem,6vw,4.4rem)/1.03 var(--fd);margin:0 0 18px;letter-spacing:.005em}
+.lead{max-width:56ch;color:var(--mu);font-size:1.15rem}
+.pin{height:330vh}
+.pin-in{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center}
+.pin .lead{margin:0 0 4vh}
+.w{opacity:.2;transition:opacity .5s,color .5s}
+.w.on{opacity:1;color:var(--am)}
+.w h3{font:clamp(3.2rem,12vw,9rem)/.95 var(--fd);margin:0}
+.w p{margin:0;max-width:40ch;color:var(--tx);max-height:0;overflow:hidden;transition:max-height .6s,margin .6s}
+.w.on p{max-height:9em;margin:8px 0 6px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.6vw,34px);margin-top:70px;align-items:start;padding-bottom:140px}
+.col{display:grid;gap:clamp(12px,2.6vw,34px)}
+.col h3{margin:0;font:600 1.15rem var(--fb);border-bottom:2px solid var(--am);padding-bottom:8px}
+@media(max-width:700px){.gal{grid-template-columns:1fr;gap:56px}}
+.ph{position:relative;margin:0;overflow:hidden;background:linear-gradient(172deg,var(--a),var(--b));border:clamp(5px,.9vw,9px) solid var(--mat);box-shadow:0 14px 40px #0004;cursor:zoom-in;transition:transform .35s}
+.ph:hover{transform:scale(1.03) rotate(-.6deg)}
+.ph .s{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;background:#FFE7A3;left:var(--sx);top:var(--sy);box-shadow:0 0 50px #FFB82B}
+.ph .g{position:absolute;left:0;right:0;bottom:0;height:42%;background:#0a1020cc;clip-path:polygon(0 60%,22% 25%,40% 55%,63% 10%,82% 48%,100% 30%,100% 100%,0 100%)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 8px;color:#fff;font-size:.85rem;font-weight:600;background:linear-gradient(transparent,#000a)}
+.band{background:var(--dp);padding:clamp(80px,12vw,140px) 0;overflow:hidden}
+.band h2{max-width:18ch}
+.stats{display:flex;flex-wrap:wrap;gap:clamp(30px,7vw,100px);margin-top:50px}
+.stats b{display:block;font:clamp(3rem,8vw,6rem)/1 var(--fd);color:var(--am)}
+.stats span{color:var(--mu)}
+details{border-top:2px solid var(--ln)}
+details:last-of-type{border-bottom:2px solid var(--ln)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:26px 0;font:clamp(1.6rem,4vw,2.8rem)/1.1 var(--fd)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--am);font-size:1.4em;transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+summary:hover{color:var(--am)}
+details p{margin:0 0 28px;max-width:52ch;color:var(--mu);font-size:1.15rem}
+.join{text-align:center;background:linear-gradient(var(--bg),var(--dp))}
+.join .mark{width:90px;height:112px;color:var(--am);margin-bottom:20px}
+.join .lead{margin:0 auto 30px}
+.join .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{padding:36px 0 50px;color:var(--mu);font-size:.95rem;background:var(--dp)}
+.vf{position:fixed;left:0;top:0;width:0;height:0;z-index:99;pointer-events:none;opacity:0;transition:opacity .3s}
+.vf b{position:absolute;width:12px;height:12px;border:2.5px solid var(--am);transition:transform .25s}
+.vf b:nth-child(1){left:-22px;top:-22px;border-right:0;border-bottom:0}
+.vf b:nth-child(2){right:-22px;top:-22px;border-left:0;border-bottom:0}
+.vf b:nth-child(3){left:-22px;bottom:-22px;border-right:0;border-top:0}
+.vf b:nth-child(4){right:-22px;bottom:-22px;border-left:0;border-top:0}
+.vf.big b:nth-child(1){transform:translate(-22px,-12px)}.vf.big b:nth-child(2){transform:translate(22px,-12px)}
+.vf.big b:nth-child(3){transform:translate(-22px,12px)}.vf.big b:nth-child(4){transform:translate(22px,12px)}
+@media(hover:none){.vf{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pg"></div>
+<div class="vf" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+<nav>
+  <a class="brand" href="#top"><span class="mark"></span>DAMOL</a>
+  <a class="l" href="#about">Motto</a><a class="l" href="#exhibition">Exhibition</a><a class="l" href="#festival">Festival</a><a class="l" href="#join">Join</a>
+  <button id="tg" type="button">Light mode</button>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky"></div>
+  <div class="layer sun" data-s="-.3"><svg id="man" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+  <svg class="layer hill" data-s="-.22" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 230Q180 110 360 200T720 165T1080 190T1440 140V400H0Z"/></svg>
+  <svg class="layer hill" data-s="-.12" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h2)" d="M0 285Q220 190 440 262T880 240T1440 225V400H0Z"/></svg>
+  <svg class="layer hill" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 335Q300 275 620 325T1440 300V400H0Z"/></svg>
+  <div class="layer eleph" data-s="-.06" role="img" aria-label="DAMOL elephant mark"></div>
+  <svg class="layer reeds" id="reeds" data-s=".05" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  <div class="wrap hero-in"><div class="hl">
+    <div class="sub">Goalpara Photographic Society presents</div>
+    <h1>DAMOL 7.0</h1>
+    <p>A photography exhibition from Assam. Two days of photographs, workshops and music, made for wildlife, wetlands and the elephants that share our land.</p>
+    <div class="cta"><a class="btn" href="#exhibition">See the exhibition</a><a class="btn alt" href="#join">Join the society</a></div>
+  </div></div>
+</header>
+
+<section id="about" class="pin" aria-label="Our motto">
+  <div class="pin-in"><div class="wrap">
+    <p class="lead">Goalpara Photographic Society formed in September 2019 around three words.</p>
+    <div class="w on"><h3>Observe</h3><p>Photographers walk the wetlands, rivers and villages of Northeast India and look closely. DAMOL is where that looking is shown.</p></div>
+    <div class="w"><h3>Conserve</h3><p>Every frame is a record of something worth keeping: wetlands, wildlife and the shared space between people and elephants.</p></div>
+    <div class="w"><h3>Promote</h3><p>Emerging and veteran photographers hang side by side, so new voices are seen next to the ones people already know.</p></div>
+  </div></div>
+</section>
+
+<section id="exhibition" class="sec"><div class="wrap">
+  <h2>More than 100 curated photographs</h2>
+  <p class="lead">The gallery is arranged in three categories. Hover a frame to look closer.</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" aria-label="Why DAMOL exists"><div class="wrap">
+  <h2>A photograph can make people care before something is gone.</h2>
+  <p class="lead">The exhibition supports wildlife conservation, wetland restoration and calmer coexistence between people and elephants.</p>
+  <div class="stats">
+    <div><b data-n="2019">2019</b><span>Society formed</span></div>
+    <div><b data-n="100" data-x="+">100+</b><span>Curated photographs</span></div>
+    <div><b data-n="2">2</b><span>Days of festival</span></div>
+  </div>
+</div></section>
+
+<section id="festival" class="sec"><div class="wrap">
+  <h2>Two days at DAMOL</h2>
+  <p class="lead">The gallery is the centre, and the festival grows around it. Open a session to read more.</p>
+  <div style="margin-top:48px">
+    <details open><summary>Technical workshops</summary><p>Practical photography sessions on camera craft and fieldwork, for people just starting and people already shooting.</p></details>
+    <details><summary>Gear demonstrations</summary><p>Hands-on time with cameras and lenses, including sessions led by Nikon.</p></details>
+    <details><summary>Student webinars</summary><p>Online sessions that introduce students to photography and to the work of the society.</p></details>
+    <details><summary>Live evening music</summary><p>Live performances in the evening, after a day among the photographs.</p></details>
+  </div>
+</div></section>
+
+<section id="join" class="sec join"><div class="wrap">
+  <span class="mark" role="img" aria-label="DAMOL elephant mark"></span>
+  <h2>Bring your lens to Goalpara</h2>
+  <p class="lead">Dates, venue and news for each edition are posted in the Goalpara Photographic Society group on Facebook.</p>
+  <div class="cta"><a class="btn" href="https://www.facebook.com/groups/979776889025757/" target="_blank" rel="noopener">Open the Facebook group</a><a class="btn alt" href="https://www.youtube.com/channel/UCsmD1Uo1S9NsDRE-KkqdcbA/about" target="_blank" rel="noopener">Watch on YouTube</a></div>
+</div></section>
+<footer><div class="wrap">Goalpara Photographic Society. Observe, Conserve, Promote.</div></footer>
+
+<script>
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],R=document.documentElement;
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function setTh(t){R.dataset.theme=t;q('#tg').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('damol-theme',t)}catch(e){}}
+let th=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';
+try{th=localStorage.getItem('damol-theme')||th}catch(e){}
+setTh(th);q('#tg').onclick=()=>setTh(R.dataset.theme==='dark'?'light':'dark');
+/* sun mandala */
+const st=(n,a,b)=>{let d='';for(let i=0;i<n*2;i++){const r=i%2?b:a,t=Math.PI*i/n-Math.PI/2;d+=(i?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1)}return d+'Z'};
+const ring=r=>`<circle r="${r}" fill="none" stroke="var(--pat)" stroke-width="2" opacity=".6"/>`;
+q('#man').innerHTML=`<circle r="100" fill="currentColor"/><g class="spin" fill="var(--pat)" opacity=".6">${ring(95)}${ring(88)}<path d="${st(16,84,66)}"/>${ring(58)}<path d="${st(12,54,38)}"/>${ring(32)}<path d="${st(8,28,15)}"/><circle r="7"/></g>`;
+/* reeds */
+let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;let d='';
+for(let i=0;i<54;i++){const x=(rn()<.5?rn()*420:1020+rn()*420),h=70+rn()*150,l=(rn()-.5)*70;d+=`M${x.toFixed(0)} 300Q${(x+l*.2).toFixed(0)} ${(300-h*.6).toFixed(0)} ${(x+l).toFixed(0)} ${(300-h).toFixed(0)}`}
+q('#reeds path').setAttribute('d',d);
+/* gallery (set src to a photo URL to replace a placeholder frame) */
+const cats=['Pictorial','Landscape','Wildlife and nature'],spd=[.07,-.05,.1];
+const F=[[['Morning ferry','#F59E0B','#1E293B',62,16,'4/5'],['Lamp light','#7c3f0a','#090D16',20,24,'1/1'],['Market hands','#FFB82B','#334155',70,30,'4/5']],
+[['Wetland dawn','#FFB82B','#0F172A',55,12,'5/4'],['River haze','#94A3B8','#1E293B',24,18,'4/5'],['Paddy in mist','#FEF3C7','#475569',66,26,'1/1']],
+[['Heron at rest','#D97706','#111827',60,14,'1/1'],['Elephant crossing','#FFB020','#1E293B',28,20,'5/4'],['Hornbill flight','#64748B','#090D16',64,22,'4/5']]];
+q('#gal').innerHTML=F.map((c,i)=>`<div class="col" data-s="${spd[i]}"><h3>${cats[i]}</h3>${c.map(f=>`<figure class="ph" style="--a:${f[1]};--b:${f[2]};--sx:${f[3]}%;--sy:${f[4]}%;aspect-ratio:${f[5]}">${f[6]?`<img src="${f[6]}" alt="${f[0]}">`:'<i class="s"></i><i class="g"></i>'}<figcaption>${f[0]}</figcaption></figure>`).join('')}</div>`).join('');
+/* scroll engine */
+const px=qa('[data-s]'),ws=qa('.w'),pin=q('.pin');let tk=0;
+function tick(){tk=0;const vh=innerHeight;
+ if(!rm)px.forEach(e=>{const r=e.parentElement.getBoundingClientRect();if(r.bottom<-300||r.top>vh+300)return;e.style.translate=`0 ${((r.top+r.height/2-vh/2)*e.dataset.s).toFixed(1)}px`});
+ const r=pin.getBoundingClientRect(),p=Math.min(.999,Math.max(0,-r.top/(r.height-vh))),i=Math.floor(p*3);
+ ws.forEach((w,k)=>w.classList.toggle('on',k===i));
+ q('#pg').style.transform=`scaleX(${scrollY/Math.max(1,document.body.scrollHeight-vh)})`}
+addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(tick)}},{passive:true});addEventListener('resize',tick);tick();
+/* counters */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);if(rm)return;const n=+e.target.dataset.n,x=e.target.dataset.x||'',t0=performance.now();
+ (function f(t){const k=Math.min(1,(t-t0)/1400);e.target.textContent=Math.round(n*(1-Math.pow(1-k,3)))+x;if(k<1)requestAnimationFrame(f)})(t0)}),{threshold:.6});
+qa('[data-n]').forEach(e=>io.observe(e));
+/* viewfinder cursor */
+const vf=q('.vf');let mx=0,my=0,cx=0,cy=0;
+if(matchMedia('(hover:hover)').matches&&!rm){
+ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;vf.style.opacity=1;vf.classList.toggle('big',!!e.target.closest('.ph'))});
+ document.addEventListener('mouseleave',()=>vf.style.opacity=0);
+ (function l(){cx+=(mx-cx)*.2;cy+=(my-cy)*.2;vf.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(l)})()}
+</script>
+</body>
+</html>

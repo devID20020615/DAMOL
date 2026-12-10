@@ -1,0 +1,8 @@
+{
+  "name": "DAMOL 7.0 — Goalpara Photographic Society",
+  "description": "Curated digital exhibition catalogue and two-day festival guide for DAMOL 7.0 by the Goalpara Photographic Society in Assam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

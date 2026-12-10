@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "PhotoLike": {
+      "title": "Photo Like",
+      "description": "A single verified user's appreciation mark on a curated DAMOL exhibition photograph. Deterministic document ID prevents duplicate likes per user.",
+      "type": "object",
+      "properties": {
+        "photoId": {
+          "type": "string",
+          "description": "Exhibition plate identifier",
+          "enum": [
+            "wetland-dawn",
+            "morning-ferry",
+            "market-hands",
+            "elephant-crossing",
+            "paddy-mist",
+            "hornbill-flight"
+          ]
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who liked the photograph",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the like was recorded"
+        }
+      },
+      "required": ["photoId", "userId", "createdAt"]
+    },
+    "PhotoComment": {
+      "title": "Photo Comment",
+      "description": "A public exhibition visitor note or critique posted on a DAMOL photograph.",
+      "type": "object",
+      "properties": {
+        "photoId": {
+          "type": "string",
+          "description": "Exhibition plate identifier",
+          "enum": [
+            "wetland-dawn",
+            "morning-ferry",
+            "market-hands",
+            "elephant-crossing",
+            "paddy-mist",
+            "hornbill-flight"
+          ]
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the comment author",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name shown beside the comment (no email or private PII)",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorPhotoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional HTTPS avatar image URL from Google profile",
+          "maxLength": 500
+        },
+        "text": {
+          "type": "string",
+          "description": "Comment body text",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was posted"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when the comment was edited"
+        }
+      },
+      "required": ["photoId", "userId", "authorName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/photoLikes/{likeId}": {
+      "schema": {
+        "$ref": "#/entities/PhotoLike"
+      },
+      "description": "Public exhibition photo likes keyed by {photoId}_{userId} so each user can like a photo at most once."
+    },
+    "/photoComments/{commentId}": {
+      "schema": {
+        "$ref": "#/entities/PhotoComment"
+      },
+      "description": "Public exhibition comments on DAMOL photographs, writable only by verified signed-in visitors and deletable by the author or exhibition curator."
+    }
+  }
+}

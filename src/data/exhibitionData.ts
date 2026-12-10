@@ -404,5 +404,5 @@ export const FESTIVAL_SCHEDULE: ScheduleSession[] = [
 
 export const COMMUNITY_LINKS = {
   facebook: 'https://www.facebook.com/groups/979776889025757/',
-  youtube: 'https://www.youtube.com/channel/UCsmD1Uo1S9NsDRE-KkqdcbA/about',
+  youtube: 'https://www.youtube.com/channel/UCsmD1Uo1S9NsDRE-KkqdcbA',
 };
